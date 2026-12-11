@@ -24,7 +24,7 @@ is no longer anonymously accessible. We verified that the public mirror has
 identical UNet and VAE weight-file SHA-256 hashes and the same UNet, VAE,
 and scheduler configuration Git-blob hashes as the locally cached original. Inference
 resizes inputs to 512 × 512, uses the deterministic VAE mode and the fixed
-noise protocol implemented in `eval_checkpoint_curve.py`.
+noise protocol implemented in `evaluate_sived.py`.
 
 ```bash
 python infer_hfsed.py path/to/image.jpg --output-dir outputs
@@ -44,7 +44,7 @@ The four-source collection combines SIVED, SSDD, SAR-Ship-Dataset, and HRSID.
 Download the original datasets from their owners and place them under `data/`.
 The selected source-image IDs and exact train/validation/test image IDs are
 preserved in `data/selection_lists/` and `data/split_manifests/`. The builder is
-`tools/build_mt_sar_ship_hrsid_enhance.py`; run `--help` for its dataset-root
+`tools/build_four_source_dataset.py`; run `--help` for its dataset-root
 options. It creates symlinks to source images and COCO-style annotations.
 
 | Split | Images | COCO annotation SHA-256 in the paper run |
@@ -55,15 +55,15 @@ options. It creates symlinks to source images and COCO-style annotations.
 
 ## Training and evaluation code
 
-`train_casr_mtsar_saraware.py` implements HFSED adaptation and its ablations;
-`train_v8_mt_hallu_peak_continue.py` contains the shared backbone and loss
-functions. `train_densecpn_multisource.py` trains a detector from scratch on
+`train_hfsed.py` implements HFSED adaptation and its ablations;
+`hfsed_training_core.py` contains the shared backbone and loss
+functions. `train_densecpn.py` trains a detector from scratch on
 the four-source training split. The reported historical run used a separately
 trained detector checkpoint whose SHA-256 is
 `c107a305c1eaaf1247bd8f8375292f50e8d11c7830781cf9c77a15e034646ef4`.
-That 154 MB detector file is available as a separate
+That detector file is available as a separate
 [Release artifact](https://github.com/WangYuqiii/HFSED/releases/tag/v0.1.0-rc1)
-and is needed for exact training and detector-dependent metrics. Do not substitute a
+and should be placed at `checkpoints/dense_cpn_best.pth`. It is needed for exact training and detector-dependent metrics. Do not substitute a
 different detector and call the result an exact reproduction.
 
 The final adapter was extracted without changing tensor values from
@@ -82,7 +82,7 @@ After obtaining the original detector checkpoint, the historical Stage II
 continuation can be run with:
 
 ```bash
-python train_casr_mtsar_saraware.py \
+python train_hfsed.py \
   --data-root data/MT-SAR-Ship-HRSID2K-Enhance \
   --detector-path path/to/dense_cpn_best.pth \
   --start-ckpt checkpoints/hfsed_parent_e02_compact.pt \
@@ -93,7 +93,7 @@ python train_casr_mtsar_saraware.py \
   --run-name hfsed_stage2
 ```
 
-For full quality metrics, use `eval_mtsar_checkpoint_curve.py` with the
+For full quality metrics, use `evaluate_multisource.py` with the
 four-source COCO data root and the original detector checkpoint. The paper's
 reported model uses timestep 300, rank-8 LoRA, scaling factor 16, and seed
 2026. The historical training lineage includes the earlier two-epoch parent

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a unified multi-target SAR enhancement dataset.
+"""Build a unified multi-source SAR enhancement dataset.
 
 The script keeps the original datasets untouched and creates a lightweight
 COCO-style view with symlinked images, unified bbox annotations, split files,

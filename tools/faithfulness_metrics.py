@@ -10,8 +10,8 @@ from typing import Iterable
 
 import numpy as np
 
-from eval_hallucination import connected_components, dilate
-from eval_v8mt_quant import si
+from evaluate_artifacts import connected_components, dilate
+from evaluate_quality import si
 
 
 FIELDNAMES = [

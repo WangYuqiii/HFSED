@@ -1,5 +1,4 @@
-"""
-Evaluate a sequence of checkpoints on the fixed SIVED test split.
+"""Evaluate a sequence of checkpoints on the fixed SIVED test split.
 
 This script is intended for epoch-by-epoch analysis. It loads the SD backbone
 once, then swaps LoRA/SSAM checkpoint weights and computes both regular
@@ -16,8 +15,8 @@ import torch
 from PIL import Image
 from torchvision.transforms import Compose, Resize, ToTensor
 
-from eval_hallucination import hallucination_row, load_detector
-from eval_v8mt_quant import load_mask, metric_row, torch_load
+from evaluate_artifacts import hallucination_row, load_detector
+from evaluate_quality import load_mask, metric_row, torch_load
 from models.correction_head import CorrectionHead
 
 
@@ -132,7 +131,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", default="data/SIVED")
     parser.add_argument("--split", default="test")
-    parser.add_argument("--pattern", default="checkpoints/v8mt_hallu_epoch_*.pt")
+    parser.add_argument("--pattern", default="checkpoints/hfsed_hybrid_e04_compact.pt")
     parser.add_argument("--include", nargs="*", default=[])
     parser.add_argument("--count", type=int, default=0, help="0 means full test split")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -141,7 +140,7 @@ def main():
     parser.add_argument("--lora-rank", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=16)
     parser.add_argument("--lora-modules", default="to_q,to_k,to_v,to_out.0")
-    parser.add_argument("--detector-path", default="weights/dense_cpn_best.pth")
+    parser.add_argument("--detector-path", default="checkpoints/dense_cpn_best.pth")
     parser.add_argument("--csv", default="output/checkpoint_curve.csv")
     parser.add_argument("--parity", choices=["all", "odd", "even"], default="all")
     args = parser.parse_args()

@@ -1,8 +1,7 @@
-"""
-Quantitative evaluation for v8-MT.
+"""Quantitative evaluation for SAR enhancement.
 
 Modes:
-  1) checkpoint inference: load v8mt checkpoint and enhance test images.
+  1) checkpoint inference: load an HFSED checkpoint and enhance test images.
   2) output-dir evaluation: read pre-generated enhanced images or 2x2 demo crops.
 
 Metrics:
@@ -190,7 +189,6 @@ def read_output_image(out_dir, base, suffix, demo_crop):
         if not os.path.exists(path):
             return None
         img = Image.open(path).convert("RGB")
-        # 2x2 layout: original | denoised / heatmap | GT
         return np.array(img.crop((512, 0, 1024, 512)).convert("L")).astype(np.float32) / 255.0
 
     candidates = [
@@ -245,7 +243,7 @@ def eval_checkpoint(files, data_dir, ckpt_path, device_name, t_step):
     unet.mid_block.register_forward_hook(lambda m, i, o: ssam(o))
 
     ckpt = torch_load(ckpt_path, device)
-    unet.load_state_dict(ckpt["unet_lora"])
+    unet.load_state_dict(ckpt["unet_lora"], strict=not ckpt.get("unet_lora_compact", False))
     if "ssam" in ckpt:
         ssam.load_state_dict(ckpt["ssam"])
     prompt = torch.zeros(1, 77, 768, device=device)
@@ -284,7 +282,7 @@ def print_table(name, arr, missing):
         return
     mean = arr.mean(axis=0)
     std = arr.std(axis=0)
-    print("  v8mt           " + "  ".join(f"{x:8.4f}" for x in mean))
+    print("  HFSED          " + "  ".join(f"{x:8.4f}" for x in mean))
     print("  std            " + "  ".join(f"{x:8.4f}" for x in std))
     print(f"  n={len(arr)}")
 
@@ -293,9 +291,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", default="data/SIVED")
     parser.add_argument("--split", choices=["test", "test_inshore", "test_offshore", "all"], default="test")
-    parser.add_argument("--ckpt", default="checkpoints/v8mt_epoch_30.pt")
+    parser.add_argument("--ckpt", default="checkpoints/hfsed_hybrid_e04_compact.pt")
     parser.add_argument("--out-dir", default=None)
-    parser.add_argument("--suffix", default="_v8.png")
+    parser.add_argument("--suffix", default="_hfsed.png")
     parser.add_argument("--demo-crop", action="store_true")
     parser.add_argument("--count", type=int, default=0, help="0 means full selected split")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")

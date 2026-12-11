@@ -1,8 +1,7 @@
-"""SAR-aware CASR continuation on the unified MT-SAR-Enhance dataset.
+"""Train HFSED and its ablations on the multi-source SAR dataset.
 
-This is the multi-source counterpart of ``train_casr_sived_saraware.py``.
-It trains on MT-SAR-Enhance train split only, keeps val/test strictly held out,
-and uses the same SAR-aware CASR statistic:
+Only the training split is used for optimization; validation and test data
+remain held out. The CASR statistic is:
 
     R_std = sigma(Y) / sigma(X)
     R_cv  = [sigma(Y)/(mu(Y)+eps)] / [sigma(X)/(mu(X)+eps)]
@@ -23,8 +22,8 @@ from data.datasets import MTSAREnhanceDataset
 
 
 base = None
-START_CKPT = "checkpoints/老模型/V8.8_e14.pt"
-START_EPOCH = 14
+START_CKPT = "checkpoints/hfsed_parent_e02_compact.pt"
+START_EPOCH = 2
 BATCH_SIZE = 2
 GAMMA_MEAN_CONF = 0.25
 LAMBDA_CASR = 0.08
@@ -319,7 +318,7 @@ def build_checkpoint(
             for name, tensor in base.ssam.state_dict().items()
         },
         "loss_weights": {
-            "source": "train_casr_mtsar_saraware.py",
+            "source": "train_hfsed.py",
             "dataset": "MT-SAR-Enhance",
             "split": "train",
             "data_root": args.data_root,
@@ -391,16 +390,16 @@ def atomic_torch_save(payload, path):
 def main():
     global base
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", default="data/MT-SAR-Enhance")
+    parser.add_argument("--data-root", default="data/MT-SAR-Ship-HRSID2K-Enhance")
     parser.add_argument(
         "--detector-path",
-        default="weights/dense_cpn_best.pth",
+        default="checkpoints/dense_cpn_best.pth",
         help=(
             "Frozen DenSeCPN checkpoint. A standalone state_dict or a "
-            "train_densecpn_multisource.py checkpoint with a 'model' key is accepted."
+            "train_densecpn.py checkpoint with a 'model' key is accepted."
         ),
     )
-    parser.add_argument("--epochs", type=int, default=1)
+    parser.add_argument("--epochs", type=int, default=2)
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
     parser.add_argument("--num-workers", type=int, default=2)
@@ -544,7 +543,7 @@ def main():
     )
     parser.add_argument("--sources", default="", help="optional comma-separated source_dataset filter")
     parser.add_argument("--max-steps", type=int, default=0, help="debug limit per epoch; 0 means full epoch")
-    parser.add_argument("--run-name", default="v8mt_casr_mtsar_saraware_frome14")
+    parser.add_argument("--run-name", default="hfsed_stage2")
     args = parser.parse_args()
     if args.casr_confidence_floor_start is None:
         args.casr_confidence_floor_start = args.casr_confidence_floor
@@ -582,7 +581,7 @@ def main():
     # Seeding afterwards (the legacy behavior) does not guarantee identical
     # initialization across independent ablation runs.
     set_seed(args.seed)
-    import train_v8_mt_hallu_peak_continue as base_module
+    import hfsed_training_core as base_module
 
     base = base_module
     base.T = args.sd_t

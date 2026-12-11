@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Evaluate MT-SAR-Enhance checkpoints on COCO-style val/test splits.
+"""Evaluate HFSED checkpoints on multi-source COCO-style splits.
 
-This script is intentionally separate from ``eval_checkpoint_curve.py`` because
+This script is separate from ``evaluate_sived.py`` because
 MT-SAR-Enhance stores images and masks through unified COCO annotations rather
 than the older per-dataset XML layout.
 """
@@ -21,15 +21,15 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 import torch
 
-from eval_checkpoint_curve import (
+from evaluate_sived import (
     CorrectionHead,
     enhance,
     enhance_with_correction_head,
     load_backbone,
     mean_std,
 )
-from eval_hallucination import hallucination_row, load_detector
-from eval_v8mt_quant import metric_row, torch_load
+from evaluate_artifacts import hallucination_row, load_detector
+from evaluate_quality import metric_row, torch_load
 from tools.faithfulness_metrics import (
     FaithfulnessAccumulator,
     measure_image,
@@ -168,9 +168,9 @@ def aggregate_group(ckpt_path: str, epoch: Any, split: str, group: str, q_rows: 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", default="data/MT-SAR-Enhance")
+    parser.add_argument("--data-root", default="data/MT-SAR-Ship-HRSID2K-Enhance")
     parser.add_argument("--split", choices=["val", "test", "train"], default="val")
-    parser.add_argument("--pattern", default="checkpoints/v8mt_casr_mtsar_saraware_scratch_seed2026_epoch_*.pt")
+    parser.add_argument("--pattern", default="checkpoints/hfsed_hybrid_e04_compact.pt")
     parser.add_argument("--include", nargs="*", default=[])
     parser.add_argument("--count", type=int, default=0)
     parser.add_argument("--count-per-source", type=int, default=0)
@@ -185,8 +185,8 @@ def main() -> None:
     parser.add_argument("--lora-rank", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=16)
     parser.add_argument("--lora-modules", default="to_q,to_k,to_v,to_out.0")
-    parser.add_argument("--detector-path", default="weights/dense_cpn_best.pth")
-    parser.add_argument("--csv", default="output/mtsar_checkpoint_curve_val.csv")
+    parser.add_argument("--detector-path", default="checkpoints/dense_cpn_best.pth")
+    parser.add_argument("--csv", default="output/hfsed_multisource_metrics.csv")
     parser.add_argument(
         "--per-image-csv",
         default="",

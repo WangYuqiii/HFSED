@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the ship-focused MT-SAR-Enhance dataset.
+"""Build the ship-focused SAR enhancement dataset.
 
 This version removes HRSID, SAR-AIRcraft, and SRSDD from the main training set.
 It keeps SIVED, SSDD, and a selected large-target subset of SAR-Ship-Dataset.
@@ -19,7 +19,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.build_mt_sar_enhance import (
+from tools.build_multisource_dataset import (
     UnifiedAnn,
     UnifiedImage,
     clamp_bbox,

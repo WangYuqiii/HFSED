@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from eval_checkpoint_curve import enhance, load_backbone
+from evaluate_sived import enhance, load_backbone
 
 
 def main() -> None:

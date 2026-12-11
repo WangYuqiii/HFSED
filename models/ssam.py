@@ -1,23 +1,11 @@
-"""
-SSAM: SAR Scattering Attention Module
-
-插入位置：UNet bottleneck (mid_block → SSAM → up_blocks)
-核心思想：在潜空间区分"真实散射结构"和"随机噪声梯度"
-
-论文公式：
-  S(F) = sqrt((∂x F)² + (∂y F)²)     -- 散射响应
-  M(F) = μ / (σ² + ε)                   -- 局部稳定性
-  C = S ⊙ M                             -- 散射置信度
-  A = σ(Conv([F; C]))                   -- 注意力图
-  F' = F + F ⊙ A                        -- 残差增强
-"""
+"""SAR Scattering Attention Module for the diffusion U-Net bottleneck."""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 
 class SSAM(nn.Module):
-    """SAR Scattering Attention Module — 只增强散射结构，不增强随机噪声。"""
+    """Residual attention derived from local scattering structure."""
 
     def __init__(self, channels=1280):
         super().__init__()

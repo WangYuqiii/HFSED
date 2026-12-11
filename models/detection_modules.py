@@ -1,3 +1,5 @@
+"""Feature extraction and prediction blocks used by DenSeCPN."""
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -18,7 +20,6 @@ class CIDModule(nn.Module):
 class PPAModule(nn.Module):
     def __init__(self, channels):
         super().__init__()
-        # padding为 2 和 4，使其与 dilation 保持一致
         self.local_conv = nn.Conv2d(channels, channels, 3, padding=2, dilation=2)
         self.global_conv = nn.Conv2d(channels, channels, 3, padding=4, dilation=4)
         self.fusion = nn.Conv2d(channels * 2, channels, 1)
@@ -34,8 +35,6 @@ class DEFM(nn.Module):
     def __init__(self, dim):
         super().__init__()
         self.half_dim = dim // 2
-        # 【核心修复】：拼接后的维度是 dim(256) + half_dim(128) = 384
-        # 所以 Linear 的输入必须是 dim + self.half_dim
         self.mlp = nn.Sequential(
             nn.Linear(dim + self.half_dim, dim),
             nn.GELU(),
@@ -51,19 +50,12 @@ class DEFM(nn.Module):
         z_masked = z_fused * density_mask[:, :, 0:1]
         focus_prob = F.softmax(self.mlp(z_masked), dim=-1)
 
-        # 【史诗级核心修复：残差连接】
-        # 即使门控 focus_prob 趋近于 0，z_vit 的原特征依然能保留 (1倍)，梯度绝对不会死亡！
+        # Residual path retains the original transformer features.
         return z_vit + z_vit * focus_prob[:, :, 1:2]
 
 
 class ContextGate(nn.Module):
-    """
-    SAR 空间上下文门控 — 区分孤立散射体(舰船) vs 集群噪声
-
-    真船周围是暗海面，噪声周围是其他噪声。
-    用膨胀卷积(rate=1,3,5)捕获多尺度上下文，学习门控权重。
-    插入位置: P2 FPN 层 (128×128)，抑制噪声边缘的假阳性。
-    """
+    """Multiscale context gate for the P2 feature map."""
     def __init__(self, channels=128):
         super().__init__()
         self.dil1 = nn.Conv2d(channels, channels//4, 3, padding=1, dilation=1)
@@ -83,10 +75,9 @@ class ContextGate(nn.Module):
         c5 = F.gelu(self.dil5(x))
         multi = torch.cat([c1, c3, c5], dim=1)
         gate = self.fuse(multi)
-        return x * gate + x  # 残差: 不让门控完全杀死特征
+        return x * gate + x
 
 
-# 【更新后的预测头】
 class PredictionHead(nn.Module):
     def __init__(self, embed_dim, num_classes=1):
         super().__init__()
@@ -98,8 +89,6 @@ class PredictionHead(nn.Module):
         self.reg_head = nn.Sequential(
             nn.Linear(embed_dim, embed_dim // 2),
             nn.GELU(),
-            # 【核心修改】：在这里去掉了 nn.Sigmoid()！
-            # 现在的网络可以自由输出负数，完美预测相对偏移量和尺寸的对数
             nn.Linear(embed_dim // 2, 5)
         )
 

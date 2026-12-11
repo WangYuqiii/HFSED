@@ -1,5 +1,4 @@
-"""
-Hallucination evaluation for SAR enhancement models.
+"""Evaluate input-unsupported bright responses in SAR enhancement.
 
 The goal is to measure structures that are not supported by the input SAR or
 the target annotations. Lower is better for every reported metric.
@@ -182,7 +181,7 @@ def load_enhancer(ckpt_path, device_name, t_step):
     unet.mid_block.register_forward_hook(lambda m, i, o: ssam(o))
 
     ckpt = torch_load(ckpt_path, device)
-    unet.load_state_dict(ckpt["unet_lora"])
+    unet.load_state_dict(ckpt["unet_lora"], strict=not ckpt.get("unet_lora_compact", False))
     if "ssam" in ckpt:
         ssam.load_state_dict(ckpt["ssam"])
     prompt = torch.zeros(1, 77, 768, device=device)
@@ -325,8 +324,7 @@ def hallucination_row(inp, out, mask, detector, args):
     else:
         cd = float(np.linalg.norm(c_out - c_in) / 512.0)
 
-    # Weighted score, all terms are lower-is-better. BHI count is normalized to
-    # a manageable scale by dividing by 10.
+    # All summary components are lower-is-better.
     hs = (
         args.w_bhi * min(bhi_count / 10.0, 10.0)
         + args.w_dhi * max(dhi_pos, 0.0)
@@ -368,12 +366,12 @@ def main():
     parser.add_argument("--split", choices=["test", "test_inshore", "test_offshore", "all"], default="test")
     parser.add_argument("--ckpt", default=None)
     parser.add_argument("--out-dir", default=None)
-    parser.add_argument("--suffix", default="_v8.png")
+    parser.add_argument("--suffix", default="_hfsed.png")
     parser.add_argument("--demo-crop", action="store_true")
     parser.add_argument("--count", type=int, default=0, help="0 means full selected split")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--t", type=int, default=300)
-    parser.add_argument("--detector-path", default="weights/dense_cpn_best.pth")
+    parser.add_argument("--detector-path", default="checkpoints/dense_cpn_best.pth")
     parser.add_argument("--detector-source", choices=["auto", "ckpt", "path", "none"], default="auto")
     parser.add_argument("--bg-dilate", type=int, default=3)
     parser.add_argument("--bhi-k", type=float, default=2.5)

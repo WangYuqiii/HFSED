@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train DenSeCPN target-likelihood guidance on MT-SAR splits.
+"""Train DenSeCPN target-likelihood guidance on multi-source SAR splits.
 
 The default, publication-safe protocol uses only ``instances_train.json`` for
 optimization and ``instances_val.json`` for model selection.  Test annotations

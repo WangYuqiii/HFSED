@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build SIVED + SSDD + SAR-Ship-Dataset + selected HRSID dataset."""
+"""Build the four-source SIVED, SSDD, SAR-Ship, and HRSID dataset."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Dict, List, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.build_mt_sar_enhance import (
+from tools.build_multisource_dataset import (
     UnifiedAnn,
     UnifiedImage,
     die,
@@ -24,7 +24,7 @@ from tools.build_mt_sar_enhance import (
     validate,
     write_outputs,
 )
-from tools.build_mt_sar_ship_enhance import load_sar_ship_large
+from tools.build_ship_dataset import load_sar_ship_large
 
 
 def load_hrsid_selected(
