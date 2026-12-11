@@ -232,7 +232,7 @@ def eval_checkpoint(files, data_dir, ckpt_path, device_name, t_step):
     from models.ssam import SSAM
 
     device = torch.device(device_name)
-    model_id = "runwayml/stable-diffusion-v1-5"
+    model_id = "stable-diffusion-v1-5/stable-diffusion-v1-5"
     vae = AutoencoderKL.from_pretrained(model_id, subfolder="vae", local_files_only=True).to(device)
     unet = UNet2DConditionModel.from_pretrained(model_id, subfolder="unet", local_files_only=True).to(device)
     scheduler = DDPMScheduler.from_pretrained(model_id, subfolder="scheduler", local_files_only=True)

@@ -8,8 +8,21 @@ and SSAM weights of the reported four-epoch HFSED model.
 ## Quick inference
 
 Install a CUDA-capable PyTorch build and then `pip install -r requirements.txt`.
-Obtain access to and cache `runwayml/stable-diffusion-v1-5` through Hugging Face
-before running; the current loader uses `local_files_only=True`. Inference
+Cache the public
+[`stable-diffusion-v1-5/stable-diffusion-v1-5`](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5)
+mirror before running; the loader uses `local_files_only=True`. For example:
+
+```bash
+hf download stable-diffusion-v1-5/stable-diffusion-v1-5 \
+  vae/config.json vae/diffusion_pytorch_model.safetensors \
+  unet/config.json unet/diffusion_pytorch_model.safetensors \
+  scheduler/scheduler_config.json
+```
+
+The original `runwayml/stable-diffusion-v1-5` address used during training
+is no longer anonymously accessible. We verified that the public mirror has
+identical UNet and VAE weight-file SHA-256 hashes and the same UNet, VAE,
+and scheduler configuration Git-blob hashes as the locally cached original. Inference
 resizes inputs to 512 × 512, uses the deterministic VAE mode and the fixed
 noise protocol implemented in `eval_checkpoint_curve.py`.
 

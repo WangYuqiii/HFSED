@@ -517,7 +517,7 @@ def main():
         help="Final learning rate used by --lr-schedule cosine.",
     )
     parser.add_argument("--deterministic-vae", action="store_true", help="Use VAE mode instead of sampling latent during training.")
-    parser.add_argument("--sd-model-id", default="runwayml/stable-diffusion-v1-5")
+    parser.add_argument("--sd-model-id", default="stable-diffusion-v1-5/stable-diffusion-v1-5")
     parser.add_argument("--lora-rank", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=16)
     parser.add_argument("--lora-modules", default=DEFAULT_LORA_MODULES)

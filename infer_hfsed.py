@@ -15,7 +15,7 @@ def main() -> None:
     parser.add_argument("inputs", nargs="+", type=Path)
     parser.add_argument("--checkpoint", type=Path, default=Path("checkpoints/hfsed_hybrid_e04_compact.pt"))
     parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
-    parser.add_argument("--sd-model-id", default="runwayml/stable-diffusion-v1-5")
+    parser.add_argument("--sd-model-id", default="stable-diffusion-v1-5/stable-diffusion-v1-5")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--timestep", type=int, default=300)
     args = parser.parse_args()

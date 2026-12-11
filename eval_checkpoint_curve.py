@@ -35,7 +35,7 @@ def parse_lora_modules(raw):
 
 def load_backbone(
     device_name,
-    model_id="runwayml/stable-diffusion-v1-5",
+    model_id="stable-diffusion-v1-5/stable-diffusion-v1-5",
     lora_rank=8,
     lora_alpha=16,
     lora_modules="to_q,to_k,to_v,to_out.0",
@@ -137,7 +137,7 @@ def main():
     parser.add_argument("--count", type=int, default=0, help="0 means full test split")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--t", type=int, default=300)
-    parser.add_argument("--sd-model-id", default="runwayml/stable-diffusion-v1-5")
+    parser.add_argument("--sd-model-id", default="stable-diffusion-v1-5/stable-diffusion-v1-5")
     parser.add_argument("--lora-rank", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=16)
     parser.add_argument("--lora-modules", default="to_q,to_k,to_v,to_out.0")
