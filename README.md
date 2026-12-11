@@ -48,8 +48,9 @@ functions. `train_densecpn_multisource.py` trains a detector from scratch on
 the four-source training split. The reported historical run used a separately
 trained detector checkpoint whose SHA-256 is
 `c107a305c1eaaf1247bd8f8375292f50e8d11c7830781cf9c77a15e034646ef4`.
-That 154 MB detector file is **not** included in this code repository and is
-needed for exact training and detector-dependent metrics. Do not substitute a
+That 154 MB detector file is available as a separate
+[Release artifact](https://github.com/WangYuqiii/HFSED/releases/tag/v0.1.0-rc1)
+and is needed for exact training and detector-dependent metrics. Do not substitute a
 different detector and call the result an exact reproduction.
 
 The final adapter was extracted without changing tensor values from
@@ -90,6 +91,6 @@ original detector weights are needed to rerun the exact continuation path.
 
 This repository intentionally excludes third-party datasets, third-party
 baseline code and weights, raw experiment outputs, local virtual environments,
-and the full 3.3 GB historical checkpoint. Data and detector-weight release
-terms must be checked separately. A code license will be added after the
-authors choose one.
+and the full 3.3 GB historical checkpoint. Original HFSED code is released
+under the MIT license. See `MODEL_WEIGHTS_NOTICE.md` for the separate model
+and third-party terms.
