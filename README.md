@@ -21,6 +21,10 @@ The published adapter is `checkpoints/hfsed_hybrid_e04_compact.pt`. The
 detector is used for training guidance and certain evaluation metrics, not
 for enhancing an image with this inference command.
 
+The compact and original full checkpoints were both run on SIVED `FARAD_2`
+with the same CPU inference command. Their 8-bit PNG outputs were byte-identical
+(SHA-256 `3d7882678a376e4176df562fb723dd3d26bc25a10879efad6bcbdc00ea081cea`).
+
 ## Reproducing the data split
 
 The four-source collection combines SIVED, SSDD, SAR-Ship-Dataset, and HRSID.
